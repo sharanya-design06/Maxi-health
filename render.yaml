@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: maxi-wellness
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: LYZR_API_URL
+        value: https://agent-prod.studio.lyzr.ai/v3/inference/chat/
+      - key: LYZR_AGENT_ID
+        value: 6b2427c0fed9a4ee46425c0d
+      - key: LYZR_API_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MASTER_KEY
+        sync: false
