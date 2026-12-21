@@ -7,6 +7,7 @@ const rateLimit=require('express-rate-limit');
 const db=require('./db');
 
 const app=express();
+app.set('trust proxy',1);
 app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'"],styleSrc:["'self'","'unsafe-inline'"],imgSrc:["'self'",'data:'],connectSrc:["'self'"]}}}));
 app.use(express.json({limit:'100kb'}));
 app.use(cookieParser());
