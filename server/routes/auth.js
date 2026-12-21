@@ -34,12 +34,17 @@ router.post('/login', async (req,res)=>{
 router.post('/logout',(req,res)=>{res.clearCookie('token');res.json({ok:true});});
 router.get('/me', requireAuth,(req,res)=>{
   const u=db.prepare('SELECT id,email,display_name,consent FROM users WHERE id=?').get(req.user.uid);
+  if(!u){res.clearCookie('token');return res.status(401).json({error:'Authentication required'});}
   res.json({id:u.id,email:u.email,displayName:u.display_name,consent:u.consent?JSON.parse(u.consent):null});
 });
 router.get('/consent',requireAuth,(req,res)=>{
-  const u=db.prepare('SELECT consent FROM users WHERE id=?').get(req.user.uid); res.json(JSON.parse(u.consent||'{}'));
+  const u=db.prepare('SELECT consent FROM users WHERE id=?').get(req.user.uid);
+  if(!u){res.clearCookie('token');return res.status(401).json({error:'Authentication required'});}
+  res.json(JSON.parse(u.consent||'{}'));
 });
 router.put('/consent',requireAuth,(req,res)=>{
+  const u=db.prepare('SELECT id FROM users WHERE id=?').get(req.user.uid);
+  if(!u){res.clearCookie('token');return res.status(401).json({error:'Authentication required'});}
   db.prepare('UPDATE users SET consent=? WHERE id=?').run(JSON.stringify({...req.body,updatedAt:Date.now()}),req.user.uid); res.json({ok:true});
 });
 module.exports=router;
