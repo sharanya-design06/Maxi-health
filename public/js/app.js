@@ -4,7 +4,7 @@ import {Companion} from './character.js';
 const app=document.querySelector('#app');
 let me=null;
 let companion=null;
-const routes=['','home','chat','mood','todo','routines','breathe','ground','journal','settings','privacy','privacy-centre','signin','signup','login','register','about','help','terms','onboarding','consent'];
+const routes=['','home','chat','mood','todo','routines','breathe','ground','journal','settings','privacy','signin','signup','login','register','about','help','terms','onboarding','consent'];
 function route(){return (location.hash.slice(2)||'');}
 function normalizedRoute(r){
  if(r==='signup'||r==='register') return 'register';
@@ -13,7 +13,6 @@ function normalizedRoute(r){
  if(r==='routines'||r==='assistant/routines') return 'routines';
  if(r==='breathe'||r==='coping/breathing') return 'breathe';
  if(r==='ground'||r==='coping/grounding') return 'ground';
- if(r==='privacy-centre') return 'privacy-centre';
  return r;
 }
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -98,11 +97,11 @@ function renderConsent(){
  </main>`;
  document.querySelector('#consent-form').addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget);const consent={required:true};['chats','moods','journal','todos','trusted'].forEach(k=>consent[k]=fd.has(k));await api('/auth/consent',{method:'PUT',body:consent});location.hash='#/home';boot();});
 }
-function nav(){return `<aside class="app-sidebar"><a class="brand sidebar-brand" href="#/home"><span class="brand-mark">M</span><span>Maxi</span></a><nav class="side-nav" aria-label="Main navigation"><a href="#/home" data-nav="home"><span>⌂</span>Home</a><a href="#/chat" data-nav="chat"><span>•••</span>Companion</a><a href="#/mood" data-nav="mood"><span>◉</span>Mood</a><a href="#/todo" data-nav="todo"><span>✓</span>To-do</a><a href="#/routines" data-nav="routines"><span>↻</span>Routines</a><a href="#/breathe" data-nav="breathe"><span>◌</span>Breathing</a><a href="#/ground" data-nav="ground"><span>◎</span>Grounding</a><a href="#/journal" data-nav="journal"><span>▤</span>Journal</a></nav><div class="side-footer"><a href="#/privacy-centre">Privacy centre</a><a href="#/settings">Settings</a></div></aside>`}
+function nav(){return `<aside class="app-sidebar"><a class="brand sidebar-brand" href="#/home"><span class="brand-mark">M</span><span>Maxi</span></a><nav class="side-nav" aria-label="Main navigation"><a href="#/home" data-nav="home"><span>⌂</span>Home</a><a href="#/chat" data-nav="chat"><span>•••</span>Companion</a><a href="#/mood" data-nav="mood"><span>◉</span>Mood</a><a href="#/todo" data-nav="todo"><span>✓</span>To-do</a><a href="#/routines" data-nav="routines"><span>↻</span>Routines</a><a href="#/breathe" data-nav="breathe"><span>◌</span>Breathing</a><a href="#/ground" data-nav="ground"><span>◎</span>Grounding</a><a href="#/journal" data-nav="journal"><span>▤</span>Journal</a></nav><div class="side-footer"><a href="#/settings">Settings</a></div></aside>`}
 function renderApp(r){
  app.innerHTML=`<div class="app-shell">${nav()}<main id="page" class="app-main"></main><button class="help" id="help" aria-haspopup="dialog">Help Now</button></div>`;
  const page=document.querySelector('#page');
- const titles={home:'Good to see you',chat:'Your companion',mood:'Mood check-in',todo:'To-do list',routines:'Routines',breathe:'Guided breathing',ground:'Grounding',journal:'Private journal',settings:'Settings','privacy-centre':'Privacy centre',privacy:'Privacy'};
+ const titles={home:'Good to see you',chat:'Your companion',mood:'Mood check-in',todo:'To-do list',routines:'Routines',breathe:'Guided breathing',ground:'Grounding',journal:'Private journal',settings:'Settings',privacy:'Privacy'};
  if(r==='chat'){
    page.innerHTML=`<header class="chat-topbar"><div><p class="eyebrow">MAXI</p><h1>Your companion.</h1><span class="chat-disclaimer">AI companion, not a therapist</span></div>${profileButton('chat-profile')}</header><div id="chat-stage" class="chat-stage"><div class="chat-companion"><img class="chat-mascot-video" src="/assets/character/character_hug_then_stand_transparent.webp" alt="Animated Maxi companion"></div><div id="messages" class="chat-messages" aria-live="polite"></div></div>`;
    document.querySelector('#page').classList.add('chat-page');
@@ -484,14 +483,15 @@ const pages={
   loadPast();
  },
  settings(){
-  document.querySelector('#page').insertAdjacentHTML('beforeend','<div class="card"><button id="signout\" class=\"primary\">Sign out</button><button id=\"delete\">Delete everything</button></div>');
-  document.querySelector('#signout').onclick=async()=>{await api('/auth/logout',{method:'POST'});location.hash='#/signin';boot()};
-  document.querySelector('#delete').onclick=async()=>{if(confirm('Delete everything permanently?')){await api('/account',{method:'DELETE'});location.hash='#/signin';boot()}};
- },
- 'privacy-centre'(){
-  document.querySelector('#page').insertAdjacentHTML('beforeend','<div class="privacy-tabs" role="tablist"><button class="active">Consents</button><button>What Maxi learned</button><button>Sharing</button><button>My data</button></div><section class="card consent-list"><h2>Your consents</h2><label class="toggle-row"><span><strong>AI chat</strong><small>Allow conversations with the companion agent.</small></span><input type="checkbox"></label><label class="toggle-row"><span><strong>Voice analysis</strong><small>One-off microphone analysis; audio is not stored.</small></span><input type="checkbox"></label><label class="toggle-row"><span><strong>Push notifications</strong><small>Allow reminders and routine prompts.</small></span><input type="checkbox"></label><label class="toggle-row"><span><strong>Mood insights</strong><small>Gentle patterns from enough check-ins.</small></span><input type="checkbox"></label></section>');
- },
- routines(){
+  const page=document.querySelector('#page');
+  const name=me?.displayName||'Maxi member';
+  const email=me?.email||'';
+  const initial=signedInInitials();
+  page.classList.add('settings-page');
+  page.insertAdjacentHTML('beforeend',`<section class="settings-grid settings-grid-simple"><article class="settings-panel"><h2>Account &amp; Profile</h2><div class="settings-person"><span class="settings-avatar">${esc(initial)}</span><div><strong>${esc(name)}</strong><small>${esc(email)}</small></div></div><p class="settings-meta">Signed in via secure email</p><button id="settings-signout" class="settings-outline-button" type="button">Sign out</button></article><article class="settings-panel settings-danger"><h2>Danger Zone</h2><p>Permanently erase all your journal entries, routines, chat history, and account data. This action is irreversible.</p><button id="settings-delete" class="settings-danger-button" type="button">Delete everything</button></article></section>`);
+  page.querySelector('#settings-signout').onclick=async()=>{await api('/auth/logout',{method:'POST'});location.hash='#/signin';boot()};
+  page.querySelector('#settings-delete').onclick=async()=>{if(confirm('Permanently delete your account and data? This cannot be undone.')){await api('/account',{method:'DELETE'});location.hash='#/signin';boot()}};
+ }, routines(){
   document.querySelector('#page').insertAdjacentHTML('beforeend',`
     <section class="routine-create-card">
       <div class="routine-name-field"><span aria-hidden="true">✣</span><input id="routine-name" required maxlength="60" placeholder="Routine title" aria-label="Routine title"></div>
