@@ -47,6 +47,45 @@ function companionMarkup(){return `<div class="companion-wrap" id="companion"></
 function publicHeader(active=''){
  return `<header class="public-header"><a class="brand" href="#/" aria-label="Maxi home"><span class="brand-mark">M</span><span>Maxi</span></a><nav aria-label="Primary"><a ${active==='about'?'aria-current="page"':''} href="#/about">About & safety</a><a ${active==='help'?'aria-current="page"':''} href="#/help">Help Now</a><a href="#/privacy">Privacy</a></nav><div class="public-actions"><a class="btn btn-ghost" href="#/login">Log in</a><a class="btn btn-primary" href="#/register">Register</a></div></header>`;
 }
+function mountLandingMascotVideo(){
+ const video=document.querySelector('#landing-mascot-source');
+ const canvas=document.querySelector('#landing-mascot-canvas');
+ if(!video||!canvas)return;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ if(!ctx)return;
+ function drawFrame(){
+  if(!video.videoWidth||!video.videoHeight)return;
+  const scale=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight));
+  const width=Math.max(1,Math.round(video.videoWidth*scale));
+  const height=Math.max(1,Math.round(video.videoHeight*scale));
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;canvas.style.aspectRatio=`${width} / ${height}`;}
+  ctx.drawImage(video,0,0,width,height);
+  const image=ctx.getImageData(0,0,width,height);
+  const pixels=image.data;
+  for(let i=0;i<pixels.length;i+=4){
+   const red=pixels[i],green=pixels[i+1],blue=pixels[i+2];
+   const excess=green-Math.max(red,blue);
+   if(excess<=18)continue;
+   const amount=Math.max(0,Math.min(1,(excess-18)/62));
+   const key=amount*amount*(3-2*amount);
+   pixels[i+3]=Math.round(pixels[i+3]*(1-key));
+   pixels[i+1]=Math.round(green-excess*key*.88);
+  }
+  ctx.putImageData(image,0,0);
+ }
+ function nextFrame(){
+  drawFrame();
+  if(!video.ended&&typeof video.requestVideoFrameCallback==='function')video.requestVideoFrameCallback(nextFrame);
+ }
+ video.addEventListener('loadeddata',()=>{
+  drawFrame();
+  if(typeof video.requestVideoFrameCallback==='function')video.requestVideoFrameCallback(nextFrame);
+ });
+ video.addEventListener('seeked',drawFrame);
+ video.addEventListener('ended',drawFrame);
+ video.muted=true;
+ video.play().catch(()=>canvas.classList.add('landing-mascot-video-error'));
+}
 function renderPublic(r){
  const header=publicHeader(r==='about'?'about':r==='help'?'help':'');
  if(r==='help') {
@@ -58,8 +97,8 @@ function renderPublic(r){
   app.innerHTML=`${header}<main class="public-main legal-page"><p class="eyebrow">${r==='about'?'Safety, privacy and purpose':'Document'}</p><h1>${title}</h1><section class="prose-card">${r==='about'?'<p>Maxi is a virtual wellness companion for adults that supports mood, stress and daily routines.</p><p><strong>Maxi is an AI companion, not a doctor or licensed therapist.</strong> It does not diagnose conditions or discuss medication as advice.</p><p>Every chat message passes a privacy filter and crisis gate. If the crisis gate triggers, Maxi directs the person to immediate support rather than contacting an AI agent.</p>':r==='privacy'?'<p>Maxi follows a minimum-data approach. Information is collected only for the features you choose, with item-by-item consent and clear export and deletion controls.</p><p>Sensitive fields are encrypted and the app is not clinically validated. This page is not legal advice.</p>':'<p>Maxi is an adult wellness tool, not a clinical or emergency service. Use of the service does not create a therapeutic relationship.</p>'}</section><div class="legal-actions"><a class="btn btn-primary" href="#/register">Register</a><a class="btn btn-ghost" href="#/">Back home</a></div></main>`;
   return;
  }
- app.innerHTML=`${header}<main class="landing"><section class="landing-copy"><p class="eyebrow">A little support for the whole day</p><h1>Meet <em>Maxi</em>, your calm companion.</h1><p class="lead">A friendly space for academic stress, daily routines and small moments of care.</p><div class="landing-actions"><a class="btn btn-primary" href="#/register">Create account</a><a class="text-link" href="#/login">Already have an account? Log in</a></div><p class="disclaimer">Maxi is an AI companion, not a doctor or therapist.</p></section><section class="landing-art"><div class="orb orb-one"></div><div class="orb orb-two"></div>${companionMarkup()}<div class="floating-note note-one">One small step</div><div class="floating-note note-two">I’m here with you</div></section></main>`;
- const el=document.querySelector('#companion'); companion=new Companion(el); companion.setAction('idle'); setTimeout(()=>companion.setAction('wave'),250);
+ app.innerHTML=`${header}<main class="landing"><section class="landing-copy"><p class="eyebrow">A little support for the whole day</p><h1>Meet <em>Maxi</em>, your calm companion.</h1><p class="lead">A friendly space for academic stress, daily routines and small moments of care.</p><div class="landing-actions"><a class="btn btn-primary" href="#/register">Create account</a><a class="text-link" href="#/login">Already have an account? Log in</a></div><p class="disclaimer">Maxi is an AI companion, not a doctor or therapist.</p></section><section class="landing-art"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="landing-mascot-video"><video id="landing-mascot-source" src="/assets/character/character_greenscreen.mp4" autoplay muted playsinline preload="auto" aria-hidden="true"></video><canvas id="landing-mascot-canvas" role="img" aria-label="Animated Maxi companion"></canvas></div><div class="floating-note note-one">One small step</div><div class="floating-note note-two">I’m here with you</div></section></main>`;
+ mountLandingMascotVideo();
 }
 function renderPublicExercise(r){
  const header=publicHeader();
