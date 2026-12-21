@@ -100,11 +100,11 @@ function renderConsent(){
 }
 function nav(){return `<aside class="app-sidebar"><a class="brand sidebar-brand" href="#/home"><span class="brand-mark">M</span><span>Maxi</span></a><nav class="side-nav" aria-label="Main navigation"><a href="#/home" data-nav="home"><span>⌂</span>Home</a><a href="#/chat" data-nav="chat"><span>•••</span>Companion</a><a href="#/mood" data-nav="mood"><span>◉</span>Mood</a><a href="#/todo" data-nav="todo"><span>✓</span>To-do</a><a href="#/routines" data-nav="routines"><span>↻</span>Routines</a><a href="#/breathe" data-nav="breathe"><span>◌</span>Breathing</a><a href="#/ground" data-nav="ground"><span>◎</span>Grounding</a><a href="#/journal" data-nav="journal"><span>▤</span>Journal</a></nav><div class="side-footer"><a href="#/privacy-centre">Privacy centre</a><a href="#/settings">Settings</a></div></aside>`}
 function renderApp(r){
- app.innerHTML=`<div class="app-shell">${nav()}<main id="page" class="app-main"></main><button class="help" id="help" aria-haspopup="dialog">♡ Help Now</button></div>`;
+ app.innerHTML=`<div class="app-shell">${nav()}<main id="page" class="app-main"></main><button class="help" id="help" aria-haspopup="dialog">Help Now</button></div>`;
  const page=document.querySelector('#page');
  const titles={home:'Good to see you',chat:'Your companion',mood:'Mood check-in',todo:'To-do list',routines:'Routines',breathe:'Guided breathing',ground:'Grounding',journal:'Private journal',settings:'Settings','privacy-centre':'Privacy centre',privacy:'Privacy'};
  if(r==='chat'){
-   page.innerHTML=`<header class="chat-topbar"><div><p class="eyebrow">MAXI</p><h1>Your companion.</h1><span class="chat-disclaimer">AI companion, not a therapist</span></div>${profileButton('chat-profile')}</header><div id="chat-stage" class="chat-stage"><div class="chat-companion">${companionMarkup()}</div><div id="messages" class="chat-messages" aria-live="polite"></div></div>`;
+   page.innerHTML=`<header class="chat-topbar"><div><p class="eyebrow">MAXI</p><h1>Your companion.</h1><span class="chat-disclaimer">AI companion, not a therapist</span></div>${profileButton('chat-profile')}</header><div id="chat-stage" class="chat-stage"><div class="chat-companion"><img class="chat-mascot-video" src="/assets/character/character_hug_then_stand_transparent.webp" alt="Animated Maxi companion"></div><div id="messages" class="chat-messages" aria-live="polite"></div></div>`;
    document.querySelector('#page').classList.add('chat-page');
  } else {
    page.innerHTML=`<header class="app-topbar"><div><p class="eyebrow">Maxi</p><h1>${titles[r]||r}</h1></div>${profileButton('page-profile')}</header>${r==='privacy'?privacyPage():''}`;
@@ -129,27 +129,13 @@ function mountBreathingGuide(container){
  container.insertAdjacentHTML('beforeend',`
   <section class="breathing-guide breathing-card">
    <div class="breathing-character" aria-label="Mood character breathing guide">
-    <svg class="breathing-svg" viewBox="0 0 320 320" role="img" aria-hidden="true">
+    <svg class="breathing-svg" viewBox="0 0 320 320" width="260" height="260" role="img" aria-hidden="true">
      <defs>
-        <clipPath id="breathing-mood-clip">
-         <path d="M160 38C118 38 88 68 82 112C73 116 60 128 54 148C49 165 55 181 70 186C84 189 93 176 96 160C94 194 96 225 111 250C107 265 108 282 121 289C135 295 149 284 160 274C171 284 185 295 199 289C212 282 213 265 209 250C224 225 226 194 224 160C227 176 236 189 250 186C265 181 271 165 266 148C260 128 247 116 238 112C234 68 202 38 160 38Z"/>
-        </clipPath>
-      <linearGradient id="breathing-blue" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#79c2df"/><stop offset=".72" stop-color="#a9def0"/><stop offset="1" stop-color="#d6f0f8"/></linearGradient>
+      <mask id="breathing-mascot-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="320"><image href="/assets/maxi-breathe.png" x="28" y="20" width="264" height="264" preserveAspectRatio="xMidYMid meet"/></mask>
+      <linearGradient id="breathing-blue" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8cc9e2"/><stop offset="1" stop-color="#d4eef8"/></linearGradient>
      </defs>
-       <ellipse cx="160" cy="296" rx="59" ry="9" fill="#6e625a" opacity=".12"/>
-       <path class="breathing-body" d="M160 38C117 38 91 70 86 112C72 116 60 127 56 145C52 163 58 178 72 181C84 184 93 172 94 158C91 191 95 221 109 246C104 263 106 281 120 287C134 293 149 282 160 270C171 282 185 293 201 287C216 281 216 263 211 246C225 222 229 191 226 158C227 172 236 184 248 181C262 178 268 163 264 145C260 127 248 116 234 112C230 70 203 38 160 38Z" fill="#fffaf2" stroke="#8e6e5d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-       <g clip-path="url(#breathing-mood-clip)" pointer-events="none">
-       <rect class="breathing-fill" x="24" y="296" width="272" height="0" fill="url(#breathing-blue)"/>
-       <path class="breathing-wave" d="M24 290Q94 282 160 290T296 290L296 320L24 320Z" fill="url(#breathing-blue)" opacity=".72"/>
-      </g>
-     <g class="breathing-face">
-         <ellipse cx="124" cy="145" rx="7" ry="9" fill="#544941"/>
-         <ellipse cx="196" cy="145" rx="7" ry="9" fill="#544941"/>
-         <circle cx="122" cy="142" r="2" fill="#fff"/><circle cx="194" cy="142" r="2" fill="#fff"/>
-         <ellipse cx="99" cy="178" rx="14" ry="7" fill="#efc6be" opacity=".72"/>
-         <ellipse cx="221" cy="178" rx="14" ry="7" fill="#efc6be" opacity=".72"/>
-         <path d="M143 182Q160 197 177 182" fill="none" stroke="#544941" stroke-width="5.5" stroke-linecap="round"/>
-     </g>
+     <g mask="url(#breathing-mascot-mask)" pointer-events="none"><rect class="breathing-fill" x="28" y="284" width="264" height="0" fill="url(#breathing-blue)" opacity=".52"/><path class="breathing-wave" d="M28 320L292 320L292 320L28 320Z" fill="url(#breathing-blue)" opacity=".62"/></g>
+     <image href="/assets/maxi-breathe.png" x="28" y="20" width="264" height="264" preserveAspectRatio="xMidYMid meet"/>
     </svg>
     <div class="breathing-aura" aria-hidden="true"></div>
    </div>
@@ -173,16 +159,12 @@ function mountBreathingGuide(container){
  let running=false,paused=false,phaseIndex=0,phaseElapsed=0,lastTime=0,raf=0;
  function sequence(){return preset.value==='478'?presets['478']:preset.value==='46'?presets['46']:presets.box;}
  function setFill(level){
-  const bottom=301, top=38, clamped=Math.max(0,Math.min(1,level));
+  const bottom=302, top=38, clamped=Math.max(0,Math.min(1,level));
   const height=(bottom-top)*clamped;
-  if(clamped<=0.001){
-   fill.setAttribute('y','302');fill.setAttribute('height','0');
-  }else{
-   fill.setAttribute('y',bottom-height);fill.setAttribute('height',height);
-  }
+  if(clamped<=0.001){fill.setAttribute('y','302');fill.setAttribute('height','0');}else{fill.setAttribute('y',String(bottom-height));fill.setAttribute('height',String(height));}
   const wave=root.querySelector('.breathing-wave');
   if(wave){
-   const surface=clamped<=0.001?320:bottom-height;
+   const surface=bottom-height;
    wave.setAttribute('d',clamped<=0.001?'M24 320L296 320L296 320L24 320Z':`M24 ${surface}Q94 ${surface-7} 160 ${surface}T296 ${surface}L296 320L24 320Z`);
   }
  }
@@ -216,14 +198,16 @@ function mountBreathingGuide(container){
  function pause(){
   running=false;paused=true;cancelAnimationFrame(raf);toggle.innerHTML='<span aria-hidden="true">▶</span> Play';
  }
- toggle.addEventListener('click',()=>{if(running){pause();}else if(paused){paused=false;running=true;lastTime=0;toggle.innerHTML='<span aria-hidden="true">Ⅱ</span> Pause';raf=requestAnimationFrame(tick);}else{phaseIndex=0;phaseElapsed=0;play();}});
- preset.addEventListener('change',()=>{phaseIndex=0;phaseElapsed=0;lastTime=0;render();});
+ const onToggle=()=>{if(running){pause();}else if(paused){paused=false;running=true;lastTime=0;toggle.innerHTML='<span aria-hidden="true">Ⅱ</span> Pause';raf=requestAnimationFrame(tick);}else{phaseIndex=0;phaseElapsed=0;play();}};
+ const onPresetChange=()=>{running=false;paused=false;cancelAnimationFrame(raf);phaseIndex=0;phaseElapsed=0;lastTime=0;toggle.innerHTML='<span aria-hidden="true">▶</span> Play';setFill(0);svg.style.transform='scale(1)';character.classList.remove('hold-full');phase.textContent='Ready';count.textContent=String(sequence()[0][1]);};
+ toggle.addEventListener('click',onToggle);
+ preset.addEventListener('change',onPresetChange);
  setFill(0);phase.textContent='Ready';count.textContent='4';
- activeBreathingCleanup=()=>{running=false;paused=false;cancelAnimationFrame(raf);activeBreathingCleanup=null;};
+ activeBreathingCleanup=()=>{running=false;paused=false;cancelAnimationFrame(raf);toggle.removeEventListener('click',onToggle);preset.removeEventListener('change',onPresetChange);root.remove();activeBreathingCleanup=null;};
 }
 const pages={
  home(){
-  document.querySelector('#page').insertAdjacentHTML('beforeend',`<section class="dashboard"><div class="card">${companionMarkup()}<p>Take one small step at a time.</p></div><div class="card"><h2>Quick actions</h2><a class="primary" href="#/chat">Chat</a> <a class="primary" href="#/breathe">Breathe</a> <a class="primary" href="#/ground">Ground</a></div></section>`);const c=new Companion(document.querySelector('#companion'));setTimeout(()=>c.setAction('wave'),200);
+  document.querySelector('#page').insertAdjacentHTML('beforeend',`<section class="dashboard"><div class="card"><div class="home-character-media"><img class="home-character-video" src="/assets/character/character_keyed.webp" alt="Animated Maxi companion"></div><p>Take one small step at a time.</p></div><div class="card"><h2>Quick actions</h2><a class="primary" href="#/chat">Chat</a> <a class="primary" href="#/breathe">Breathe</a> <a class="primary" href="#/ground">Ground</a></div></section>`);
  },
  mood(){
   document.querySelector('#page').insertAdjacentHTML('beforeend',`<div class="card mood-checkin-card"><p class="mood-kicker">HOW ARE YOU FEELING?</p><h2>Choose the face that feels closest.</h2><div id="faces" class="mood-face-strip" aria-label="Mood choices"></div><textarea id="mood-note" placeholder="Optional note" aria-label="Optional mood note"></textarea><button id="mood-save" class="primary">Save entry</button><p id="mood-save-status" class="mood-save-status" aria-live="polite"></p></div><div class="card"><h2>Recent trend</h2><canvas id="mood-chart" aria-label="Mood trend chart"></canvas><p id="mood-pattern"></p></div>`);
@@ -258,7 +242,7 @@ const pages={
   ];
   const el=document.querySelector('#faces');
   el.className='mood-face-strip';
-  el.innerHTML=faces.map(f=>`<button class="mood-btn" type="button" data-mood="${f.score}" data-score="${f.score}" aria-label="${f.label}" aria-pressed="${f.score===3?'true':'false'}"><img src="/assets/moods/mood-${f.score}.png" alt="" /></button>`).join('');
+  el.innerHTML=faces.map(f=>`<button class="mood-btn" type="button" data-mood="${f.score}" data-score="${f.score}" aria-label="${f.label}" aria-pressed="${f.score===3?'true':'false'}"><img src="/assets/moods/mood-${f.score}%20(2).png" alt="" /></button>`).join('');
   el.querySelector('[data-mood="3"]').classList.add('selected');
   el.onclick=e=>{
    const button=e.target.closest('.mood-btn');
@@ -364,7 +348,7 @@ const pages={
  chat(){
   const stage=document.querySelector('#chat-stage');
   stage.insertAdjacentHTML('beforeend','<form class="chat-composer" id="chat-form"><input id="chat-input" aria-label="Message Maxi" placeholder="Type a message..."><button class="composer-tool" type="button" aria-label="Attach file">⌕</button><button class="composer-tool" type="button" aria-label="Microphone">♩</button><button id="chat-send" type="submit">Send</button></form>');
-  const c=new Companion(document.querySelector('#chat-companion')||document.querySelector('.chat-companion #companion'));let session;
+  const c={setAction(){}};let session;
   (async()=>{session=(await api('/chat/session',{method:'POST'})).sessionId})();
   document.querySelector('#chat-form').addEventListener('submit',async e=>{
    e.preventDefault();const input=document.querySelector('#chat-input');const msg=input.value.trim();if(!msg)return;
@@ -498,7 +482,6 @@ const pages={
    setTimeout(()=>save.innerHTML='▣ Save privately',1200);
   };
   loadPast();
-  loadEntries();
  },
  settings(){
   document.querySelector('#page').insertAdjacentHTML('beforeend','<div class="card"><button id="signout\" class=\"primary\">Sign out</button><button id=\"delete\">Delete everything</button></div>');

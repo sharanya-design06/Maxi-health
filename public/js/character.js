@@ -81,14 +81,5 @@ export class Companion {
   }
   setAction(action){
     this.action=action||'idle';this.render();
-    if(this.speech&&window.speechSynthesis){
-      const lines={idle:'',wave:"Hi, I'm here for you.",listen:'I’m listening.',think:'Let me think.',empathy:'I’m here with you.',happy:'That is lovely.',breathe:'Follow the gentle breath.',celebrate:'Wonderful work!'};
-      if(lines[action]){
-        const u=new SpeechSynthesisUtterance(lines[action]);u.rate=.95;u.pitch=1.1;
-        const voices=speechSynthesis.getVoices();
-        u.voice=voices.find(v=>/en-IN/i.test(v.lang)&&/female|heera|veena/i.test(v.name))||voices.find(v=>/female|heera|zira|samantha|veena/i.test(v.name))||voices.find(v=>/^en/i.test(v.lang))||null;
-        speechSynthesis.speak(u);
-      }
-    }
   }
 }
