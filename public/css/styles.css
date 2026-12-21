@@ -54,3 +54,5 @@
 .landing-mascot-video{position:relative;z-index:1;width:min(440px,38vw);display:grid;place-items:center}.landing-mascot-video video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.landing-mascot-video canvas{display:block;width:100%;height:auto;max-height:72vh;object-fit:contain}.landing-mascot-video-error{visibility:hidden}@media(max-width:900px){.landing-mascot-video{width:min(360px,70vw)}}
 
 .auth-art .auth-mood-mascot{display:block;width:min(360px,30vw);max-width:100%;max-height:55vh;height:auto;object-fit:contain;margin:0 auto 18px}@media(max-width:900px){.auth-art .auth-mood-mascot{width:220px;max-height:32vh}}
+
+.mood-daily-progress{margin:0 auto 8px;color:var(--teal-dark);font-size:14px;font-weight:700}

@@ -246,11 +246,21 @@ const pages={
   document.querySelector('#page').insertAdjacentHTML('beforeend',`<section class="dashboard"><div class="card"><div class="home-character-media"><img class="home-character-video" src="/assets/character/character_keyed.webp" alt="Animated Maxi companion"></div><p>Take one small step at a time.</p></div><div class="card"><h2>Quick actions</h2><a class="primary" href="#/chat">Chat</a> <a class="primary" href="#/breathe">Breathe</a> <a class="primary" href="#/ground">Ground</a></div></section>`);
  },
  mood(){
-  document.querySelector('#page').insertAdjacentHTML('beforeend',`<div class="card mood-checkin-card"><p class="mood-kicker">HOW ARE YOU FEELING?</p><h2>Choose the face that feels closest.</h2><div id="faces" class="mood-face-strip" aria-label="Mood choices"></div><textarea id="mood-note" placeholder="Optional note" aria-label="Optional mood note"></textarea><button id="mood-save" class="primary">Save entry</button><p id="mood-save-status" class="mood-save-status" aria-live="polite"></p></div><div class="card"><h2>Recent trend</h2><canvas id="mood-chart" aria-label="Mood trend chart"></canvas><p id="mood-pattern"></p></div>`);
+  document.querySelector('#page').insertAdjacentHTML('beforeend',`<div class="card mood-checkin-card"><p class="mood-kicker">HOW ARE YOU FEELING?</p><p id="mood-daily-progress" class="mood-daily-progress" aria-live="polite">Daily goal: 0 of 3 check-ins</p><h2>Choose the face that feels closest.</h2><div id="faces" class="mood-face-strip" aria-label="Mood choices"></div><textarea id="mood-note" placeholder="Optional note" aria-label="Optional mood note"></textarea><button id="mood-save" class="primary">Save entry</button><p id="mood-save-status" class="mood-save-status" aria-live="polite"></p></div><div class="card"><h2>Recent trend</h2><canvas id="mood-chart" aria-label="Mood trend chart"></canvas><p id="mood-pattern"></p></div>`);
   let score=3;
   const saveButton=document.querySelector('#mood-save');
   const saveStatus=document.querySelector('#mood-save-status');
   const note=document.querySelector('#mood-note');
+  const dailyProgress=document.querySelector('#mood-daily-progress');
+  async function updateDailyProgress(){
+   try{
+    const rows=await api('/mood');
+    const today=new Date().toDateString();
+    const count=rows.filter(row=>new Date(Number(row.created_at)).toDateString()===today).length;
+    dailyProgress.textContent=`Daily goal: ${Math.min(count,3)} of 3 check-ins${count>=3?' complete':' completed'}`;
+   }catch{dailyProgress.textContent='Daily goal: 3 check-ins'}
+  }
+  updateDailyProgress();
   const resetSaveState=()=>{
    if(saveButton.textContent==='Saved'){
     saveButton.textContent='Save entry';
@@ -298,6 +308,7 @@ const pages={
     saveButton.textContent='Saved';
     saveButton.disabled=false;
     saveStatus.textContent=`Saved at ${uploadedAt.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}`;
+    updateDailyProgress();
     loadMoodChart();
    }catch(err){
     saveButton.textContent='Save entry';
