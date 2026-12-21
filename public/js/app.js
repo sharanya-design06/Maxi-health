@@ -140,7 +140,7 @@ function renderApp(r){
  const page=document.querySelector('#page');
  const titles={home:'Good to see you',chat:'Your companion',mood:'Mood check-in',todo:'To-do list',routines:'Routines',breathe:'Guided breathing',ground:'Grounding',journal:'Private journal',settings:'Settings',privacy:'Privacy'};
  if(r==='chat'){
-   page.innerHTML=`<header class="chat-topbar"><div><p class="eyebrow">MAXI</p><h1>Your companion.</h1><span class="chat-disclaimer">AI companion, not a therapist</span></div>${profileButton('chat-profile')}</header><div id="chat-stage" class="chat-stage"><div class="chat-companion"><img class="chat-mascot-video" src="/assets/character/character_hug_then_stand_transparent.webp" alt="Animated Maxi companion"></div><div id="messages" class="chat-messages" aria-live="polite"></div></div>`;
+   page.innerHTML=`<header class="chat-topbar"><div><p class="eyebrow">MAXI</p><h1>Your companion.</h1><span class="chat-disclaimer">AI companion, not a therapist</span></div>${profileButton('chat-profile')}</header><div id="chat-stage" class="chat-stage"><div id="messages" class="chat-messages" aria-live="polite"></div></div>`;
    document.querySelector('#page').classList.add('chat-page');
  } else {
    page.innerHTML=`<header class="app-topbar"><div><p class="eyebrow">Maxi</p><h1>${titles[r]||r}</h1></div>${profileButton('page-profile')}</header>${r==='privacy'?privacyPage():''}`;
